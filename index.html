@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#04101f">
+<title>股价计算器 · 工具管理平台</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app-shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <div class="brand-text">
+        <h1>股价计算器</h1>
+        <p>PRICE CALCULATOR</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="cache-hint" id="cacheHint">参数已自动缓存在本浏览器</span>
+      <button id="btnReset" class="btn" type="button">重置</button>
+    </div>
+  </header>
+
+  <section class="panel params">
+
+    <div class="param-block collapsed" id="blockRange">
+      <div class="param-block-head">
+        <span class="block-hint">价格按「元」、本金按「万」，按区间自动排列行与列</span>
+        <button id="btnToggleRange" class="toggle-btn" type="button" aria-expanded="false" aria-controls="bodyRange">
+          <span class="toggle-text">展开</span><i class="toggle-arrow"></i>
+        </button>
+      </div>
+      <div class="param-body" id="bodyRange">
+        <div class="param-body-inner">
+          <div class="param-grid">
+            <div class="param-group">
+              <div class="param-title">价格区间</div>
+              <label class="field-row"><span>最低价</span><input id="priceMin" class="field" value="10" autocomplete="off"><em>元</em></label>
+              <label class="field-row"><span>最高价</span><input id="priceMax" class="field" value="500" autocomplete="off"><em>元</em></label>
+              <label class="field-row"><span>价格步长</span><input id="priceStep" class="field" value="10" autocomplete="off"><em>元</em></label>
+            </div>
+            <div class="param-group">
+              <div class="param-title">本金区间</div>
+              <label class="field-row"><span>起始本金</span><input id="capStart" class="field" value="10" autocomplete="off"><em>万</em></label>
+              <label class="field-row"><span>结束本金</span><input id="capEnd" class="field" value="80" autocomplete="off"><em>万</em></label>
+              <label class="field-row"><span>本金步长</span><input id="capStep" class="field" value="10" autocomplete="off"><em>万</em></label>
+            </div>
+            <div class="param-group">
+              <div class="param-title">目标与显示</div>
+              <label class="field-row"><span>预期净赚</span><input id="profit" class="field" value="500" autocomplete="off"><em>元</em></label>
+              <label class="field-row"><span>税率</span><input id="tax" class="field" value="0.3" autocomplete="off"><em>%</em></label>
+              <label class="field-row"><span>显示</span>
+                <select id="mode" class="field">
+                  <option value="both">含税 + 不含税</option>
+                  <option value="tax">仅含税</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div class="param-actions">
+            <button id="btnGenRange" class="btn btn-generate" type="button">生成表格</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="param-block collapsed" id="blockCalc">
+      <div class="param-block-head">
+        <span class="block-hint">单次计算：填当前价格与本金，算出需要上涨的差价，不影响下方表格</span>
+        <button id="btnToggleCalc" class="toggle-btn" type="button" aria-expanded="false" aria-controls="bodyCalc">
+          <span class="toggle-text">展开</span><i class="toggle-arrow"></i>
+        </button>
+      </div>
+      <div class="param-body" id="bodyCalc">
+        <div class="param-body-inner">
+          <div class="param-grid param-grid-calc">
+            <div class="param-group">
+              <div class="param-title">计算参数</div>
+              <div class="calc-fields">
+                <label class="field-row"><span>当前价格</span><input id="calcPrice" class="field" value="100" autocomplete="off"><em>元</em></label>
+                <label class="field-row"><span>本金</span><input id="calcCap" class="field" value="50" autocomplete="off"><em>万</em></label>
+                <label class="field-row"><span>预期盈利</span><input id="calcProfit" class="field" value="500" autocomplete="off"><em>元</em></label>
+                <label class="field-row"><span>税率</span><input id="calcTax" class="field" value="0.3" autocomplete="off"><em>%</em></label>
+              </div>
+            </div>
+          </div>
+          <div class="param-actions">
+            <button id="btnCalc" class="btn btn-generate" type="button">计算</button>
+          </div>
+          <div class="calc-result" id="calcResult" hidden>
+            <div class="calc-main">
+              <span class="calc-main-label">需要上涨（含税差价）</span>
+              <span class="calc-main-value"><span id="calcTaxDiff">—</span><em>元</em></span>
+              <span class="calc-main-sub">目标价 <b id="calcTarget">—</b> 元 · 不含税差价 <b id="calcRawDiff">—</b> 元</span>
+            </div>
+            <div class="calc-grid">
+              <div class="calc-item"><span>含税涨幅</span><b id="calcTaxRate">—</b></div>
+              <div class="calc-item"><span>不含税涨幅</span><b id="calcNetRate">—</b></div>
+              <div class="calc-item"><span>可买份数</span><b id="calcShares">—</b></div>
+              <div class="calc-item"><span>每份需赚</span><b id="calcPerShare">—</b></div>
+            </div>
+            <div class="calc-status" id="calcStatus"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="panel result">
+    <div class="result-head">
+      <span class="result-title">涨幅明细</span>
+      <span class="legend"><i class="dot-tax"></i>大号：含税差价 <i class="dot-raw"></i>小号：不含税差价</span>
+      <span class="summary" id="summary"></span>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="table-wrap">
+      <table id="grid"></table>
+      <div class="empty" id="empty" hidden>暂无可展示数据</div>
+    </div>
+  </section>
+
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>
